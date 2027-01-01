@@ -1,0 +1,15 @@
+{
+  "bindAddress": "127.0.0.1",
+  "port": 27845,
+  "path": "/bridge",
+  "authToken": "dev-helios-token",
+  "logLevel": "info",
+  "chainLoadDll": "",
+  "commandPrefixes": ["/"],
+  "heartbeatIntervalMs": 5000,
+  "autoStartDaemon": false,
+  "daemonExecutable": "helios/daemon/HeliosMod.Daemon.exe",
+  "daemonWorkingDir": "helios",
+  "daemonRestartDelayMs": 3000,
+  "daemonMaxRestarts": 10
+}

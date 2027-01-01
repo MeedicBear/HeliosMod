@@ -1,0 +1,28 @@
+name: Thursday Patch Canary
+
+on:
+  # Uncomment schedule once a self-hosted Windows runner with Icarus Dedicated Server is attached.
+  # schedule:
+  #   - cron: '0 18 * * 4'
+  workflow_dispatch:
+
+jobs:
+  canary:
+    name: Verify Signatures & Symbols Against Live Icarus Build
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native Win64 bridge
+        shell: pwsh
+        run: ./native/build-mingw.ps1
+      - name: Run Thursday patch canary
+        shell: pwsh
+        run: ./scripts/patch-canary.ps1 -ReportPath canary-report.json
+      - name: Upload canary report & bridge log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thursday-canary-report
+          path: |
+            canary-report.json
+            recon/icarus-server/Icarus/Binaries/Win64/helios_bridge.log

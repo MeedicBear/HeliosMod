@@ -1,0 +1,9 @@
+{
+  "id": "helios.teleport-home",
+  "name": "TeleportHome",
+  "version": "0.1.0",
+  "author": "HeliosMod",
+  "description": "Player homes (/sethome, /home, /homes, /delhome) and teleport requests (/tpa, /tpaccept).",
+  "entryAssembly": "HeliosMod.Plugin.TeleportHome.dll",
+  "dependencies": []
+}

@@ -1,0 +1,9 @@
+{
+  "id": "helios.discord-bridge",
+  "name": "DiscordBridge",
+  "version": "0.2.0",
+  "author": "HeliosMod",
+  "description": "Two-way Discord bridge supporting outbound webhooks and optional Bot Gateway chat relay + slash/prefix commands.",
+  "entryAssembly": "HeliosMod.Plugin.DiscordBridge.dll",
+  "dependencies": []
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "HeliosMod",
+  "classifications": ["Icarus", "HeliosMod", "Plugin"],
+  "identity": "HeliosMod.Plugin.Template",
+  "name": "HeliosMod Plugin",
+  "shortName": "helios-plugin",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "MyHeliosPlugin",
+  "preferNameDirectory": true,
+  "symbols": {
+    "PluginId": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "com.example.my-plugin",
+      "replaces": "com.example.my-plugin",
+      "description": "Unique reverse-DNS plugin identifier."
+    },
+    "PluginAuthor": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "Author",
+      "replaces": "TEMPLATE_AUTHOR",
+      "description": "Author name shown in plugin.json."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "helios.starter-kits",
+  "name": "StarterKits",
+  "version": "0.1.0",
+  "author": "HeliosMod",
+  "description": "Configurable item kits with persisted per-player cooldowns (/kits, /kit).",
+  "entryAssembly": "HeliosMod.Plugin.StarterKits.dll",
+  "dependencies": []
+}

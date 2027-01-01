@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HeliosMod.Sdk</RootNamespace>
+    <AssemblyName>HeliosMod.Sdk</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>HeliosMod.Sdk</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>HeliosMod</Authors>
+    <Description>Plugin authoring SDK for HeliosMod (Icarus Dedicated Server plugin framework).</Description>
+    <PackageTags>icarus;heliosmod;plugin;sdk</PackageTags>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/MeedicBear/HeliosMod</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HeliosMod.Protocol\HeliosMod.Protocol.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+  </ItemGroup>
+</Project>

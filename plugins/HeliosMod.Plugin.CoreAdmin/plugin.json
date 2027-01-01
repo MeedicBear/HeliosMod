@@ -1,0 +1,9 @@
+{
+  "id": "helios.core-admin",
+  "name": "CoreAdmin",
+  "version": "0.5.0",
+  "author": "HeliosMod",
+  "description": "Essential moderation, player info, and RBAC permission commands for Icarus servers.",
+  "entryAssembly": "HeliosMod.Plugin.CoreAdmin.dll",
+  "dependencies": []
+}

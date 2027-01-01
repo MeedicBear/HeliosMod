@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>HeliosMod.MockBridge</RootNamespace>
+    <AssemblyName>HeliosMod.MockBridge</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HeliosMod.Protocol\HeliosMod.Protocol.csproj" />
+  </ItemGroup>
+</Project>

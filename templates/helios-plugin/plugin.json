@@ -1,0 +1,9 @@
+{
+  "id": "com.example.my-plugin",
+  "name": "MyHeliosPlugin",
+  "version": "0.1.0",
+  "author": "TEMPLATE_AUTHOR",
+  "description": "Custom HeliosMod plugin for Icarus Dedicated Server.",
+  "entryAssembly": "MyHeliosPlugin.dll",
+  "dependencies": []
+}

@@ -1,0 +1,37 @@
+services:
+  # Windows Icarus Dedicated Server running under Wine (App ID 2089300).
+  # Place dwmapi.dll, helios_bridge.dll, bridge.json, and signatures.json into Binaries/Win64.
+  icarus-server:
+    image: mornedhels/icarus-server:latest
+    container_name: icarus-server
+    restart: unless-stopped
+    environment:
+      - WINEDLLOVERRIDES=dwmapi=n,b
+      - SERVERNAME=HeliosMod Server
+      - PORT=17777
+      - QUERYPORT=27015
+    ports:
+      - "17777:17777/udp"
+      - "27015:27015/udp"
+      - "127.0.0.1:27846:27846/tcp"
+    volumes:
+      - ./icarus-data:/home/steam/icarus
+
+  # Native Linux .NET 9 HeliosMod Daemon sharing the server's loopback network namespace.
+  helios-daemon:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.daemon
+    container_name: helios-daemon
+    restart: unless-stopped
+    network_mode: "service:icarus-server"
+    depends_on:
+      - icarus-server
+    environment:
+      - Helios__BridgeUrl=ws://127.0.0.1:27845/bridge
+      - Helios__BridgeAuthToken=${HELIOS_BRIDGE_TOKEN:-change-me}
+      - Helios__AdminApiToken=${HELIOS_ADMIN_TOKEN:-change-me}
+    volumes:
+      - ./helios-configs:/app/configs
+      - ./helios-plugins:/app/plugins
+      - ./permissions.json:/app/permissions.json

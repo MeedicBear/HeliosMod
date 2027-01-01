@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY Directory.Build.props HeliosMod.sln ./
+COPY src/ src/
+COPY plugins/ plugins/
+RUN dotnet publish src/HeliosMod.Daemon/HeliosMod.Daemon.csproj -c Release -o /out/daemon --no-self-contained
+RUN dotnet publish plugins/HeliosMod.Plugin.CoreAdmin/HeliosMod.Plugin.CoreAdmin.csproj -c Release -o /out/plugins/core-admin --no-self-contained
+RUN dotnet publish plugins/HeliosMod.Plugin.TeleportHome/HeliosMod.Plugin.TeleportHome.csproj -c Release -o /out/plugins/teleport-home --no-self-contained
+RUN dotnet publish plugins/HeliosMod.Plugin.StarterKits/HeliosMod.Plugin.StarterKits.csproj -c Release -o /out/plugins/starter-kits --no-self-contained
+RUN dotnet publish plugins/HeliosMod.Plugin.DiscordBridge/HeliosMod.Plugin.DiscordBridge.csproj -c Release -o /out/plugins/discord-bridge --no-self-contained
+
+FROM mcr.microsoft.com/dotnet/runtime:9.0 AS runtime
+WORKDIR /app
+COPY --from=build /out/daemon ./
+COPY --from=build /out/plugins ./plugins
+ENV Helios__BridgeUrl=ws://127.0.0.1:27845/bridge
+ENV Helios__AdminApiUrl=http://127.0.0.1:27846/
+ENTRYPOINT ["dotnet", "HeliosMod.Daemon.dll"]

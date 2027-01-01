@@ -1,0 +1,173 @@
+{
+  "_comment": "HeliosMod Pterodactyl / Pelican Egg (PTDL_v2) for Icarus Dedicated Server under Wine + native Linux daemon.",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-31T00:25:00+11:00",
+  "name": "Icarus Dedicated Server (HeliosMod)",
+  "author": "heliosmod@local",
+  "description": "Icarus Dedicated Server (Steam App ID 2089300) running under Wine with automatic WINEDLLOVERRIDES=\"dwmapi=n,b\" enforcement for HeliosMod and a native linux-x64 HeliosMod.Daemon launcher.",
+  "features": null,
+  "docker_images": {
+    "Wine Latest (ptero-eggs)": "ghcr.io/ptero-eggs/yolks:wine_latest",
+    "Wine Latest (parkervcp)": "ghcr.io/parkervcp/yolks:wine_latest"
+  },
+  "file_denylist": [],
+  "startup": "export WINEDLLOVERRIDES=\"dwmapi=n,b\"; BIN_DIR=\"/home/container/Icarus/Binaries/Win64\"; HELIOS_DIR=\"${BIN_DIR}/helios\"; UPD_DIR=\"${HELIOS_DIR}/updates\"; if { [ -f \"${UPD_DIR}/boot_pending.flag\" ] || [ -f \"${UPD_DIR}/force_rollback.flag\" ]; } && [ -d \"${UPD_DIR}/rollback\" ]; then echo \"[HeliosMod] Restoring rollback snapshot...\"; [ -f \"${UPD_DIR}/rollback/helios_bridge.dll\" ] && mv -f \"${UPD_DIR}/rollback/helios_bridge.dll\" \"${BIN_DIR}/helios_bridge.dll\"; [ -f \"${UPD_DIR}/rollback/helios/signatures.json\" ] && mv -f \"${UPD_DIR}/rollback/helios/signatures.json\" \"${HELIOS_DIR}/signatures.json\"; if [ -d \"${UPD_DIR}/rollback/helios/daemon-linux\" ]; then rm -rf \"${HELIOS_DIR}/daemon-linux\" && mv \"${UPD_DIR}/rollback/helios/daemon-linux\" \"${HELIOS_DIR}/daemon-linux\"; fi; if [ -d \"${UPD_DIR}/rollback/helios/plugins\" ]; then for p in \"${UPD_DIR}/rollback/helios/plugins\"/*; do [ -d \"$p\" ] || continue; pn=$(basename \"$p\"); rm -rf \"${HELIOS_DIR}/plugins/${pn}\" && mv \"$p\" \"${HELIOS_DIR}/plugins/${pn}\"; done; fi; rm -f \"${UPD_DIR}/boot_pending.flag\" \"${UPD_DIR}/force_rollback.flag\" \"${UPD_DIR}/pending/ready.flag\"; elif [ -f \"${UPD_DIR}/pending/ready.flag\" ]; then echo \"[HeliosMod] Applying staged update...\"; rm -rf \"${UPD_DIR}/rollback\"; mkdir -p \"${UPD_DIR}/rollback/helios\"; if [ -f \"${UPD_DIR}/pending/helios_bridge.dll\" ]; then [ -f \"${BIN_DIR}/helios_bridge.dll\" ] && mv -f \"${BIN_DIR}/helios_bridge.dll\" \"${UPD_DIR}/rollback/helios_bridge.dll\"; mv -f \"${UPD_DIR}/pending/helios_bridge.dll\" \"${BIN_DIR}/helios_bridge.dll\"; fi; if [ -f \"${UPD_DIR}/pending/helios/signatures.json\" ]; then [ -f \"${HELIOS_DIR}/signatures.json\" ] && mv -f \"${HELIOS_DIR}/signatures.json\" \"${UPD_DIR}/rollback/helios/signatures.json\"; mv -f \"${UPD_DIR}/pending/helios/signatures.json\" \"${HELIOS_DIR}/signatures.json\"; fi; if [ -d \"${UPD_DIR}/pending/helios/daemon-linux\" ]; then [ -d \"${HELIOS_DIR}/daemon-linux\" ] && mv \"${HELIOS_DIR}/daemon-linux\" \"${UPD_DIR}/rollback/helios/daemon-linux\"; mv \"${UPD_DIR}/pending/helios/daemon-linux\" \"${HELIOS_DIR}/daemon-linux\"; fi; if [ -d \"${UPD_DIR}/pending/helios/plugins\" ]; then mkdir -p \"${UPD_DIR}/rollback/helios/plugins\" \"${HELIOS_DIR}/plugins\"; for p in \"${UPD_DIR}/pending/helios/plugins\"/*; do [ -d \"$p\" ] || continue; pn=$(basename \"$p\"); [ -d \"${HELIOS_DIR}/plugins/${pn}\" ] && mv \"${HELIOS_DIR}/plugins/${pn}\" \"${UPD_DIR}/rollback/helios/plugins/${pn}\"; mv \"$p\" \"${HELIOS_DIR}/plugins/${pn}\"; done; fi; touch \"${UPD_DIR}/boot_pending.flag\"; rm -rf \"${UPD_DIR}/pending\" \"${HELIOS_DIR}/signatures.cache.json\"; fi; DAEMON_BIN=\"${HELIOS_DIR}/daemon-linux/HeliosMod.Daemon\"; DAEMON_PID=\"\"; cleanup() { if [ -n \"$DAEMON_PID\" ]; then kill \"$DAEMON_PID\" 2>/dev/null || true; fi; if [ -n \"${ICARUS_PID:-}\" ]; then kill \"$ICARUS_PID\" 2>/dev/null || true; fi; }; trap cleanup EXIT INT TERM; if [ \"${HELIOS_ENABLED}\" = \"1\" ] && [ -f \"$DAEMON_BIN\" ]; then mkdir -p \"${HELIOS_DIR}/logs\" \"${HELIOS_DIR}/configs\" \"${HELIOS_DIR}/plugins\"; chmod +x \"$DAEMON_BIN\" 2>/dev/null || true; (cd \"$HELIOS_DIR\" && DOTNET_ENVIRONMENT=Production Helios__BridgeUrl=\"ws://127.0.0.1:${HELIOS_BRIDGE_PORT}/bridge\" Helios__BridgeAuthToken=\"${HELIOS_BRIDGE_TOKEN}\" Helios__AdminApiUrl=\"http://127.0.0.1:${HELIOS_ADMIN_PORT}/\" Helios__AdminApiToken=\"${HELIOS_ADMIN_TOKEN}\" Helios__PluginsDirectory=\"${HELIOS_DIR}/plugins\" Helios__DataDirectory=\"${HELIOS_DIR}/configs\" Helios__PermissionsFile=\"${HELIOS_DIR}/permissions.json\" \"$DAEMON_BIN\" >> \"${HELIOS_DIR}/logs/helios_daemon.log\" 2>&1) & DAEMON_PID=$!; fi; mkdir -p /home/container/Icarus/Saved/Logs; touch /home/container/Icarus/Saved/Logs/Icarus.log; WINEDLLOVERRIDES=\"dwmapi=n,b\" wine ${BIN_DIR}/IcarusServer-Win64-Shipping.exe -Log -nullrhi -SteamServerName=\"${SERVER_NAME}\" -PORT=\"${SERVER_PORT}\" -QueryPort=\"${QUERY_PORT}\" & ICARUS_PID=$!; tail -c0 -F /home/container/Icarus/Saved/Logs/Icarus.log --pid=\"$ICARUS_PID\"; wait \"$ICARUS_PID\"",
+  "config": {
+    "files": "{\r\n    \"Icarus/Saved/Config/WindowsServer/ServerSettings.ini\": {\r\n        \"parser\": \"ini\",\r\n        \"find\": {\r\n            \"/Script/Icarus.DedicatedServerSettings.SessionName\": \"{{server.build.env.SERVER_NAME}}\",\r\n            \"/Script/Icarus.DedicatedServerSettings.JoinPassword\": \"{{server.build.env.JOIN_PASSWORD}}\",\r\n            \"/Script/Icarus.DedicatedServerSettings.AdminPassword\": \"{{server.build.env.ADMIN_PASSWORD}}\",\r\n            \"/Script/Icarus.DedicatedServerSettings.MaxPlayers\": \"{{server.build.env.MAX_PLAYERS}}\",\r\n            \"/Script/Icarus.DedicatedServerSettings.ResumeProspect\": \"True\"\r\n        }\r\n    },\r\n    \"Icarus/Binaries/Win64/helios/bridge.json\": {\r\n        \"parser\": \"json\",\r\n        \"find\": {\r\n            \"port\": \"{{server.build.env.HELIOS_BRIDGE_PORT}}\",\r\n            \"authToken\": \"{{server.build.env.HELIOS_BRIDGE_TOKEN}}\",\r\n            \"autoStartDaemon\": false\r\n        }\r\n    }\r\n}",
+    "startup": "{\r\n    \"done\": \"Game Engine Initialized.\"\r\n}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nset -e\napt -y update\napt -y --no-install-recommends install curl lib32gcc-s1 ca-certificates unzip\n\nmkdir -p /mnt/server/steamcmd\ncd /mnt/server/steamcmd\nif [ ! -f steamcmd.sh ]; then\n  curl -sSL -o steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz\n  tar -xzvf steamcmd.tar.gz\n  rm -f steamcmd.tar.gz\nfi\n\nchown -R root:root /mnt\nexport HOME=/mnt/server\n./steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir /mnt/server +login anonymous +app_update \"${SRCDS_APPID}\" validate +quit\n\n# Default ServerSettings.ini if missing\nCFG_DIR=\"/mnt/server/Icarus/Saved/Config/WindowsServer\"\nmkdir -p \"$CFG_DIR\"\nif [ ! -f \"${CFG_DIR}/ServerSettings.ini\" ]; then\n  cat > \"${CFG_DIR}/ServerSettings.ini\" <<EOF\n[/Script/Icarus.DedicatedServerSettings]\nSessionName=${SERVER_NAME}\nJoinPassword=${JOIN_PASSWORD}\nMaxPlayers=${MAX_PLAYERS}\nAdminPassword=${ADMIN_PASSWORD}\nShutdownIfNotJoinedFor=-1.000000\nShutdownIfEmptyFor=-1.000000\nAllowNonAdminsToLaunchProspects=True\nAllowNonAdminsToDeleteProspects=False\nResumeProspect=True\nEOF\nfi\n\n# Quiet verbose vanilla UE4/Icarus boot logs while keeping warnings/errors and LogHeliosMod visible\nENGINE_INI=\"${CFG_DIR}/Engine.ini\"\nif ! grep -q '^\\[Core\\.Log\\]' \"$ENGINE_INI\" 2>/dev/null; then\n  cat >> \"$ENGINE_INI\" <<EOF\n\n[Core.Log]\nLogIcarusStateRecorderComponent=Warning\nLogPluginManager=Warning\nLogInit=Warning\nLogPakFile=Warning\nLogShaderLibrary=Warning\nLogForecasting=Warning\nLogAISpawnBehaviour=Warning\nLogIcarusGraphicsSettings=Warning\nLogConsoleManager=Warning\nLogUObjectGlobals=Warning\nLogDLSS=Warning\nLogStreaming=Warning\nLogMemory=Warning\nLogAssetRegistry=Warning\nLogOnline=Warning\nLogLocalSessionSubsystem=Warning\nLogDedicatedServerEntry=Warning\nLogHeliosMod=Display\nEOF\nfi\n\n# Prepare HeliosMod directories\nBIN_DIR=\"/mnt/server/Icarus/Binaries/Win64\"\nmkdir -p \"${BIN_DIR}/helios/plugins\" \"${BIN_DIR}/helios/configs\" \"${BIN_DIR}/helios/logs\"\n\n# Optional automated HeliosMod-pterodactyl.zip install\nif [ -n \"${HELIOS_DOWNLOAD_URL}\" ]; then\n  echo \"Downloading HeliosMod package from ${HELIOS_DOWNLOAD_URL}...\"\n  curl -fSL -o /tmp/helios-pterodactyl.zip \"${HELIOS_DOWNLOAD_URL}\"\n  unzip -o /tmp/helios-pterodactyl.zip -d \"${BIN_DIR}\"\n  rm -f /tmp/helios-pterodactyl.zip\n  if [ -f \"${BIN_DIR}/helios/daemon-linux/HeliosMod.Daemon\" ]; then\n    chmod +x \"${BIN_DIR}/helios/daemon-linux/HeliosMod.Daemon\"\n  fi\nfi\n",
+      "container": "ghcr.io/ptero-eggs/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Steam App ID",
+      "description": "Steam Dedicated Server App ID for Icarus (2089300).",
+      "env_variable": "SRCDS_APPID",
+      "default_value": "2089300",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|numeric",
+      "field_type": "text"
+    },
+    {
+      "name": "Wine DLL Overrides",
+      "description": "Required so Wine loads HeliosMod's 118-ordinal proxy dwmapi.dll instead of its built-in stub.",
+      "env_variable": "WINEDLLOVERRIDES",
+      "default_value": "dwmapi=n,b",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Winetricks Packages",
+      "description": "Optional Winetricks packages run by the wine_latest yolk image.",
+      "env_variable": "WINETRICKS_RUN",
+      "default_value": "vcrun2022",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string",
+      "field_type": "text"
+    },
+    {
+      "name": "Server Name",
+      "description": "Display name shown in the Icarus server browser.",
+      "env_variable": "SERVER_NAME",
+      "default_value": "HeliosMod Icarus Server",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:120",
+      "field_type": "text"
+    },
+    {
+      "name": "Query Port",
+      "description": "Steam query port (UDP, default 27015).",
+      "env_variable": "QUERY_PORT",
+      "default_value": "27015",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|numeric",
+      "field_type": "text"
+    },
+    {
+      "name": "Max Players",
+      "description": "Maximum concurrent players (Icarus default 8).",
+      "env_variable": "MAX_PLAYERS",
+      "default_value": "8",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|between:1,32",
+      "field_type": "text"
+    },
+    {
+      "name": "Join Password",
+      "description": "Optional password required to join the server.",
+      "env_variable": "JOIN_PASSWORD",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:64",
+      "field_type": "text"
+    },
+    {
+      "name": "Admin Password",
+      "description": "Password for /AdminLogin inside Icarus chat.",
+      "env_variable": "ADMIN_PASSWORD",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:64",
+      "field_type": "text"
+    },
+    {
+      "name": "Enable HeliosMod Daemon",
+      "description": "Set to 1 to automatically start the native linux-x64 HeliosMod.Daemon alongside Wine.",
+      "env_variable": "HELIOS_ENABLED",
+      "default_value": "1",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:0,1",
+      "field_type": "text"
+    },
+    {
+      "name": "HeliosMod Download URL",
+      "description": "Optional URL pointing to HeliosMod-v1.0.0-pterodactyl.zip for automatic install/reinstall into Icarus/Binaries/Win64/.",
+      "env_variable": "HELIOS_DOWNLOAD_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "HeliosMod Bridge Port",
+      "description": "Loopback WebSocket port used between helios_bridge.dll (Wine) and HeliosMod.Daemon (Linux).",
+      "env_variable": "HELIOS_BRIDGE_PORT",
+      "default_value": "27845",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|between:1024,65535",
+      "field_type": "text"
+    },
+    {
+      "name": "HeliosMod Bridge Token",
+      "description": "Shared secret token for ws://127.0.0.1:<port>/bridge. Change this from the default.",
+      "env_variable": "HELIOS_BRIDGE_TOKEN",
+      "default_value": "change-me-bridge-token",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|min:8|max:128",
+      "field_type": "text"
+    },
+    {
+      "name": "HeliosMod Admin API Port",
+      "description": "Loopback HTTP Admin API port (default 27846).",
+      "env_variable": "HELIOS_ADMIN_PORT",
+      "default_value": "27846",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|between:1024,65535",
+      "field_type": "text"
+    },
+    {
+      "name": "HeliosMod Admin API Token",
+      "description": "Bearer token for the HTTP Admin/RCON API. Change this from the default.",
+      "env_variable": "HELIOS_ADMIN_TOKEN",
+      "default_value": "change-me-admin-token",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|min:8|max:128",
+      "field_type": "text"
+    }
+  ]
+}

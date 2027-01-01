@@ -1,0 +1,42 @@
+# .NET build artifacts
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+
+# Native C++ build artifacts
+build/
+native/build/
+native/out/
+*.obj
+*.pdb
+*.lib
+*.exp
+*.ilk
+
+# Runtime data & logs
+logs/
+*.log
+plugins-runtime/
+data/
+configs/
+backups/
+updates/
+signatures.cache.json
+permissions.json
+recon/
+dist/
+canary-report.json
+*.pem
+!native/config/*.json
+!src/HeliosMod.Daemon/appsettings.json
+!plugins/**/plugin.json
+
+# OS files
+Thumbs.db
+.DS_Store

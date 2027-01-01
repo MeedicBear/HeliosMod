@@ -1,0 +1,60 @@
+{
+  "engineVersion": "4.27.2",
+  "serverBuild": "27490109 (3.1.2.161811-rel-Ursa)",
+  "signatures": {
+    "GUObjectArray": {
+      "status": "verified",
+      "pattern": "48 8D 0D ? ? ? ? E8 ? ? ? ? 48 8D 8D F8 01 00 00 E8",
+      "ripRelativeOffset": 3,
+      "instructionLength": 7,
+      "pdbSymbol": "?GUObjectArray@@3VFUObjectArray@@A",
+      "fallbackPatterns": [],
+      "notes": "Verified unique (hits=1) against shipped PDB RVA 0x062B54C0"
+    },
+    "GNames": {
+      "status": "verified",
+      "pattern": "48 8D 05 ? ? ? ? EB 13 48 8D 0D ? ? ? ? E8 ? ? ? ? C6 05",
+      "ripRelativeOffset": 3,
+      "instructionLength": 7,
+      "pdbSymbol": "NamePoolData",
+      "fallbackPatterns": [],
+      "notes": "UE 4.27.2 NamePoolData (FNamePool); verified unique against shipped PDB RVA 0x06278F00"
+    },
+    "ProcessEvent": {
+      "status": "verified",
+      "pattern": "40 55 56 57 41 54 41 55 41 56 41 57 48 81 EC F0 00 00 00 48 8D 6C 24 30",
+      "ripRelativeOffset": 0,
+      "instructionLength": 0,
+      "pdbSymbol": "?ProcessEvent@UObject@@UEAAXPEAVUFunction@@PEAX@Z",
+      "fallbackPatterns": [],
+      "notes": "UObject::ProcessEvent; verified unique against shipped PDB RVA 0x021A7380"
+    },
+    "UWorldTick": {
+      "status": "verified",
+      "pattern": "48 8B C4 44 88 40 18 55 53 57 48 8D 68 A1 48 81",
+      "ripRelativeOffset": 0,
+      "instructionLength": 0,
+      "pdbSymbol": "?Tick@UGameEngine@@UEAAXM_N@Z",
+      "fallbackPatterns": [],
+      "notes": "UGameEngine::Tick(void*, float, bool); verified unique against shipped PDB RVA 0x035DE840"
+    },
+    "GLogGet": {
+      "status": "verified",
+      "pattern": "48 83 EC 28 65 48 8B 04 25 58 00 00 00 8B 0D ? ? ? ? BA 08 01 00 00 48 8B 0C C8 8B 04 0A 39 05 ? ? ? ? 7F 0C 48 8D 05 ? ? ? ? 48 83 C4 28 C3 48 8D 0D ? ? ? ? E8 ? ? ? ? 83 3D ? ? ? ? FF 75 DF FF 15",
+      "ripRelativeOffset": 0,
+      "instructionLength": 0,
+      "pdbSymbol": "?Get@FOutputDeviceRedirector@@SAPEAV1@XZ",
+      "fallbackPatterns": [],
+      "notes": "FOutputDeviceRedirector::Get(); verified unique (hits=1) against shipped PDB RVA 0x01F54520"
+    },
+    "GLogSerialize": {
+      "status": "verified",
+      "pattern": "48 83 EC 38 F2 0F 10 05 ? ? ? ? F2 0F 11 44 24 20 E8 ? ? ? ? 48 83 C4 38 C3 CC CC CC CC E9 ? ? ? ? CC",
+      "ripRelativeOffset": 0,
+      "instructionLength": 0,
+      "pdbSymbol": "?Serialize@FOutputDeviceRedirector@@UEAAXPEB_WW4Type@ELogVerbosity@@AEBVFName@@@Z",
+      "fallbackPatterns": [],
+      "notes": "FOutputDeviceRedirector::Serialize(const wchar_t*, ELogVerbosity::Type, const FName&); verified unique (hits=1) against shipped PDB RVA 0x01F637E0"
+    }
+  }
+}
