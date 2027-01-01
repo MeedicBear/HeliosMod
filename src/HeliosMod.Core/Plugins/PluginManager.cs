@@ -94,7 +94,8 @@ public sealed class PluginManager : IDisposable
         PropertyNameCaseInsensitive = true
     };
 
-    private static readonly string ShadowRoot = Path.Combine(Path.GetTempPath(), "HeliosMod", "shadow");
+    private static readonly string ShadowBaseRoot = Path.Combine(Path.GetTempPath(), "HeliosMod", "shadow");
+    private readonly string _instanceShadowRoot = Path.Combine(ShadowBaseRoot, $"{Environment.ProcessId}-{Guid.NewGuid():N}");
 
     private readonly DaemonConfig _config;
     private readonly IHeliosServer _server;
@@ -280,7 +281,7 @@ public sealed class PluginManager : IDisposable
         }
 
         // Shadow-copy plugin assemblies to temp so Windows never locks files in helios/plugins/.
-        var shadowDir = CreateShadowCopy(directory, manifest.Id);
+        var shadowDir = CreateShadowCopy(directory, manifest.Id, _instanceShadowRoot);
         var assemblyPath = Path.Combine(shadowDir, manifest.EntryAssembly);
 
         var loadContext = new PluginLoadContext(assemblyPath);
@@ -493,10 +494,10 @@ public sealed class PluginManager : IDisposable
         });
     }
 
-    private static string CreateShadowCopy(string sourceDirectory, string pluginId)
+    private static string CreateShadowCopy(string sourceDirectory, string pluginId, string instanceShadowRoot)
     {
         var safeId = new string(pluginId.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
-        var shadowDir = Path.Combine(ShadowRoot, safeId, Guid.NewGuid().ToString("N"));
+        var shadowDir = Path.Combine(instanceShadowRoot, safeId, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(shadowDir);
 
         var sourceRoot = Path.GetFullPath(sourceDirectory);
@@ -520,9 +521,28 @@ public sealed class PluginManager : IDisposable
 
     private static void CleanupStaleShadowDirectories()
     {
-        if (!Directory.Exists(ShadowRoot)) return;
-        foreach (var dir in Directory.EnumerateDirectories(ShadowRoot))
+        if (!Directory.Exists(ShadowBaseRoot)) return;
+        foreach (var dir in Directory.EnumerateDirectories(ShadowBaseRoot))
         {
+            var name = Path.GetFileName(dir);
+            var dash = name.IndexOf('-');
+            if (dash > 0 && int.TryParse(name[..dash], out var pid))
+            {
+                // Skip directories owned by currently running processes (prevents races in parallel tests/multi-server hosts).
+                try
+                {
+                    using var proc = System.Diagnostics.Process.GetProcessById(pid);
+                    if (!proc.HasExited) continue;
+                }
+                catch (ArgumentException)
+                {
+                    // Process no longer exists — safe to clean up.
+                }
+                catch
+                {
+                    continue;
+                }
+            }
             TryDeleteDirectory(dir);
         }
     }
